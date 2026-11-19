@@ -1,78 +1,89 @@
 A MESA — ORGANIZADOR DE EMENTAS
-Versão 5 — 13 de novembro de 2026
-================================
-
-VERSÃO SEM DEMONSTRAÇÃO
-Foram retirados o modo de teste, a ementa de exemplo e o acesso local à cozinha.
-Os pedidos só são confirmados depois da resposta do servidor.
-Não existe gravação de pedidos neste navegador nem recuperação de dados de teste.
-Uma falha de ligação mantém o pedido por confirmar; pode repetir o envio.
+Versão 5 — configuração de 19 de novembro de 2026
+==============================================
 
 ESTADO DA ATIVAÇÃO
-Este pacote ainda tem API_URL vazio e os identificadores do servidor por preencher.
-Antes de substituir a página atual, conclua a ligação descrita abaixo.
-Sem essa ligação, a página mostra "A página está a ser preparada" e não aceita pedidos.
-Descarregar estes ficheiros não publica o site nem cria a base de dados.
+A configuração do servidor já contém:
+- Site: https://brunexm3d-ui.github.io/Almocos-da-D.Paula/
+- Origem permitida: https://brunexm3d-ui.github.io
+- Base D1 existente: a-mesa
+- ID: 29316a50-94bb-427c-a876-21a3e2bb8961
+- Nome do Worker a criar: a-mesa-api
 
-JÁ TEM UM SERVIDOR ATIVO?
-1. Conserve o endereço API_URL da instalação atual no novo index.html.
-2. Se o servidor já usa os ficheiros da versão 4, não precisa de o alterar.
-   Se for anterior, publique worker.mjs e validation.mjs incluídos neste pacote,
-   mantendo o wrangler.toml da sua instalação:
-     npx wrangler deploy
-3. Substitua apenas o index.html no GitHub, depois de definir API_URL.
-4. Abra a página publicada e confirme um pedido em A cozinha → Pedidos.
+A imagem enviada mostra a base criada, ainda sem tabelas.
+Faltam criar as tabelas, publicar o Worker e definir o segredo ADMIN_CODE.
+API_URL continua vazio até termos o endereço real do Worker.
+Conclua estes passos antes de substituir o index.html publicado.
+Descarregar este pacote não ativa o servidor nem altera o site online.
 
-Não recrie nem elimine uma base de dados existente. Os registos anteriores
-ficam no servidor; esta atualização não apaga pedidos nem ementas.
-O protocolo da API mantém schemaVersion 4 e continua a recusar servidores
-antigos que possam enviar emails.
+ATIVAÇÃO PELO NAVEGADOR
+Pode fazer estes passos nas páginas do GitHub e da Cloudflare, sem instalar
+Node.js nem usar o terminal no computador.
 
-PRIMEIRA ATIVAÇÃO
-O GitHub Pages apresenta a página; o servidor incluído guarda a ementa e
-os pedidos num Cloudflare Worker com base D1.
-Precisa de uma conta Cloudflare e de Node.js com npm.
-Abra um terminal dentro da pasta servidor extraída do pacote.
+1. CRIAR AS TABELAS
+Na Cloudflare, abra Storage & databases → D1 SQLite Database → a-mesa.
+Entre em Console, copie todo o conteúdo de servidor/schema.sql e clique
+em Execute. Este código cria as tabelas sem apagar dados existentes.
+Depois devem aparecer menu, orders, sessions e rate_limits.
+O campo email_status mantém compatibilidade com o formato anterior;
+os pedidos novos ficam com o valor disabled e não há envio de emails.
 
-1. Entre na sua conta e crie a base de dados:
-     npx wrangler login
-     npx wrangler d1 create a-mesa
+2. COLOCAR O SERVIDOR NO GITHUB
+Extraia o ZIP. Abra o repositório Almocos-da-D.Paula no GitHub.
+Use Add file → Upload files, arraste a pasta servidor e confirme o commit.
+Confirme que a pasta servidor aparece na raiz do repositório e contém
+worker.mjs, validation.mjs, schema.sql e wrangler.toml.
+O wrangler.toml deste pacote já contém a origem e o ID corretos.
+Mantenha binding = "DB". Guarde o index.html para o passo 5.
 
-2. No wrangler.toml, substitua COLOCAR-ID-DA-BASE-DE-DADOS pelo database_id
-   devolvido. Mantenha binding = "DB".
-   Em ALLOWED_ORIGIN coloque a origem do site, por exemplo:
-     https://seunome.github.io
-   Use o seu endereço real, sem o nome do repositório nem barra final.
+3. CRIAR O WORKER
+Na Cloudflare, abra Compute → Workers & Pages → Create application.
+Escolha GitHub e autorize o acesso ao repositório quando solicitado.
+Selecione Almocos-da-D.Paula. Configure:
+- Nome do Worker: a-mesa-api
+- Branch: a branch onde carregou a pasta servidor
+- Root directory: servidor
+- Build command: deixe vazio
+- Deploy command: npx wrangler deploy
+O comando acima corre na Cloudflare. Não precisa de o executar no PC.
+Clique em Save and Deploy e aguarde a publicação.
+Copie o endereço HTTPS de produção terminado em workers.dev.
+Este é o servidor dos pedidos; o site continua no GitHub Pages.
 
-3. Crie as tabelas e publique o servidor:
-     npx wrangler d1 execute a-mesa --remote --file=schema.sql
-     npx wrangler deploy
+4. CONFIGURAR O ACESSO À COZINHA
+Abra o Worker a-mesa-api → Settings → Variables and Secrets → Add.
+Selecione Type = Secret e coloque:
+- Variable name: ADMIN_CODE
+- Value: o último código da cozinha escolhido na conversa
+Clique em Deploy para aplicar.
+Este é um segredo do Worker em execução. O campo Build variables and
+secrets não substitui esta configuração.
+Guarde o código apenas neste campo, não no repositório público.
 
-4. Defina o código de acesso da cozinha:
-     npx wrangler secret put ADMIN_CODE
-   Introduza o último código combinado na conversa quando for pedido.
-   O código fica nas definições privadas do servidor. Não o coloque no HTML
-   nem em qualquer ficheiro do repositório público.
+5. LIGAR A PÁGINA AO WORKER
+No index.html deste pacote, encontre:
+  const API_URL = '';
+Preencha com o endereço HTTPS real copiado no passo 3.
+Use o endereço base, sem acrescentar /api/menu ou /api/orders.
+Só depois carregue este index.html para a raiz do repositório e confirme
+a atualização no GitHub. Aguarde a publicação do GitHub Pages.
 
-5. Copie o endereço HTTPS do Worker devolvido na publicação.
-   No index.html, substitua:
-     const API_URL = '';
-   por:
-     const API_URL = 'https://ENDERECO-REAL-DO-SEU-WORKER';
-   Use o endereço base, sem acrescentar /api/menu ou /api/orders.
-   O exemplo acima não é um endereço pronto a usar.
+6. PUBLICAR A EMENTA
+Abra https://brunexm3d-ui.github.io/Almocos-da-D.Paula/
+Entre em A cozinha, preencha a semana, os pratos, as fotografias,
+as duas sobremesas e os alergénios. Assinale Aceitar pedidos e publique.
+Uma base nova começa sem pratos nem sobremesas e com os pedidos fechados.
 
-6. Carregue o index.html configurado no repositório do site.
-   Abra o endereço publicado no GitHub Pages, em vez do ficheiro no computador.
+7. CONFIRMAR A LIGAÇÃO
+Faça um pedido no telemóvel e consulte-o em A cozinha → Pedidos no
+computador. Este é o ensaio final da instalação real.
 
-7. Entre em A cozinha, preencha a semana, os pratos, as fotografias,
-   as duas sobremesas e os alergénios. Assinale Aceitar pedidos e publique.
-   Uma base nova começa sem pratos nem sobremesas e com os pedidos fechados.
+ATUALIZAÇÕES FUTURAS
+Conserve API_URL, o ID da base de dados e a origem permitida.
+Não recrie nem elimine a base a-mesa: ela guarda os pedidos e ementas.
+O protocolo da API mantém schemaVersion 4.
 
-8. Confirme a ligação com um pedido no telemóvel e consulte-o no painel
-   da cozinha no computador. Este é o ensaio final da instalação real.
-
-O QUE SE MANTÉM
+FUNCIONALIDADES
 - Todos os pedidos em A cozinha → Pedidos, sem envio de emails.
 - Almoços a verde e sobremesas a roxo, com números grandes por dia.
 - Pedidos só de sobremesa, só de almoço ou de ambos.
@@ -84,10 +95,20 @@ O QUE SE MANTÉM
 A cozinha deve rever os ingredientes, rótulos e alergénios antes de publicar.
 Uma lista de alergénios vazia não garante ausência de alergénios.
 
-VERIFICAÇÃO
-Consulte VERIFICACAO.txt. Os testes desta alteração usam respostas simuladas.
-A publicação e o ensaio entre dispositivos ainda precisam de ser concluídos.
+SEM DEMONSTRAÇÃO
+Não há ementa de exemplo, acesso local à cozinha nem gravação local de pedidos.
+Os pedidos só são confirmados depois da resposta do servidor.
+Uma falha de ligação mantém o pedido por confirmar; pode repetir o envio.
+Sem API_URL configurado, a página mostra que está a ser preparada.
 
-Documentação da instalação:
+VERIFICAÇÃO
+Consulte VERIFICACAO.txt. Os testes da aplicação usam respostas simuladas.
+A publicação e o ensaio entre dispositivos ainda precisam de ser concluídos.
+Nesta configuração foram alterados o wrangler.toml e as instruções;
+a aplicação, o servidor e o esquema de dados mantêm-se.
+
+DOCUMENTAÇÃO
 https://developers.cloudflare.com/d1/get-started/
+https://developers.cloudflare.com/workers/ci-cd/builds/
+https://developers.cloudflare.com/workers/ci-cd/builds/configuration/
 https://developers.cloudflare.com/workers/configuration/secrets/

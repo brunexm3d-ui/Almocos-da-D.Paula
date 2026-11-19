@@ -4,12 +4,12 @@ compatibility_date = "2026-11-12"
 
 [vars]
 # Só a origem, sem nome do repositório nem barra final.
-ALLOWED_ORIGIN = "https://SEU-UTILIZADOR.github.io"
+ALLOWED_ORIGIN = "https://brunexm3d-ui.github.io"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "a-mesa"
-database_id = "COLOCAR-ID-DA-BASE-DE-DADOS"
+database_id = "29316a50-94bb-427c-a876-21a3e2bb8961"
 
 [triggers]
 crons = ["0 3 * * *"]
