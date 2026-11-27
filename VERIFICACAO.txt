@@ -1,54 +1,63 @@
-VERIFICAÇÃO DA VERSÃO 6 — 24/11/2026
+VERIFICAÇÃO — ALMOÇOS V7
+27 de novembro de 2026
 
-30 verificações de lógica passaram em JavaScript.
-Testes de interface com elementos simulados; testes da API com base de dados,
-pedidos HTTP, criptografia e respostas simulados. Não foi usada a base real.
+29 verificações de lógica passaram: 15 do servidor e 14 da interface.
+Executadas em JavaScript com HTTP, D1, criptografia e elementos da página
+simulados. Não representam um ensaio numa base D1 real nem num navegador.
 
-PASSOU — Preços: vírgula, ponto, zero e cêntimos exatos
-PASSOU — Preços: negativos, casas extra e notação exponencial rejeitados
-PASSOU — Migração de ementa antiga sem inventar preços
-PASSOU — Preços obrigatórios ao abrir pedidos
-PASSOU — Fotografias das sobremesas preservadas e validadas
-PASSOU — Total calculado no servidor ignora preços enviados pelo cliente
-PASSOU — Sobremesa sem almoço com quantidade própria
-PASSOU — Pedidos vazios e só recusas rejeitados
-PASSOU — Preço em falta e quantidades inválidas rejeitados
-PASSOU — Hora limite, revisão e versão antiga respeitadas
-PASSOU — Preços guardados resistem à alteração da ementa
-PASSOU — Histórico permanece sem preços retroativos
-PASSOU — Resumo e contadores independentes
-PASSOU — Sem botão Não quero; foto e preço visíveis
-PASSOU — Campos novos renderizados na ementa e cozinha
-PASSOU — Estrutura PDF, offsets, acentos, produtos e total
-PASSOU — PDF multipágina com cinco dias e textos longos
-PASSOU — PDF antigo mostra valor não registado
-PASSOU — API guarda valores e devolve comprovativo completo
-PASSOU — Repetir pedido após mudança de preços devolve o original
-PASSOU — Referência repetida com conteúdo diferente é rejeitada
-PASSOU — Conflito entre leitura e gravação não cria pedido
-PASSOU — Publicação permite sete fotografias válidas
-PASSOU — Publicar sem preço disponível devolve erro 400
-PASSOU — Publicação e acesso a pedidos continuam protegidos
-PASSOU — Painel devolve os valores guardados de cada pedido
-PASSOU — Mesmo botão seleciona e desmarca almoço sem apagar sobremesa
-PASSOU — Confirmar apresenta total e botão PDF com valores do servidor
-PASSOU — Falha de rede mantém a referência para tentar novamente
-PASSOU — Pedido confirmado sem PDF não pede novo envio
+SERVIDOR
+1. Cozinha e Finanças usam sessões separadas.
+2. Histórico lista semanas, nomes e doses corretos.
+3. Nova ementa não altera pedidos, preços ou histórico anteriores.
+4. Datas inválidas e acesso não autenticado ao histórico rejeitados.
+5. Código de Finanças ausente ou igual à cozinha não bloqueia a ementa.
+6. Finanças cria tabela sem SQL manual e consulta todas as semanas.
+7. Pagamento parcial, pagamento total e correção calculam o saldo.
+8. Valores inválidos ou acima do pedido não são guardados.
+9. Total manual só em pedidos antigos sem preços.
+10. Correções simultâneas não sobrescrevem pagamentos mais recentes.
+11. Pagamentos não aparecem nas respostas da cozinha nem da ementa.
+12. Preços do cliente são ignorados; total e PDF usam os preços do servidor.
+13. Doses só de sobremesa mantêm preços e não exigem almoço.
+14. Fim de sessão das Finanças não termina a sessão da cozinha.
+15. Limpeza diária não elimina pedidos nem pagamentos.
 
-O PDF foi gerado em bytes e foram verificados cabeçalho, objetos, referências,
-offsets, comprimentos dos streams, texto português e paginação.
-Não foi possível abrir o PDF num leitor nem testar visualmente num navegador.
-A geração utiliza fontes padrão PDF; suporta acentos portugueses e o euro.
-Caracteres fora da codificação Windows-1252 são substituídos por ? no PDF.
+INTERFACE E PDF
+1. Consultas enviam a semana e o token da área correta.
+2. Histórico mostra datas, nomes, doses e PDF da semana selecionada.
+3. Consultar outra semana não troca a ementa publicada.
+4. Falha de ligação restaura os pedidos e a seleção anteriores.
+5. Resposta antiga não substitui a última semana escolhida.
+6. Valores em euros aceitam vírgula e mantêm cêntimos e totais elevados.
+7. Finanças apresenta nomes, produtos, saldos e total antigo editável.
+8. Filtros por nome e por pagar também atualizam os totais.
+9. Guardar pagamento envia cêntimos e versão, recalculando o saldo.
+10. Conflito no pagamento mantém valor guardado e apresenta mensagem.
+11. Código de Finanças pode ser mostrado e ocultado.
+12. Preços e fotografias das sobremesas continuam na ementa.
+13. PDF conserva produtos, preços e total do pedido.
+14. PDF antigo sem preços não recebe valores retroativos.
 
-Não houve publicação no GitHub/Cloudflare nem alterações à base de dados.
-O esquema SQL e a configuração do Worker foram preservados.
-A aplicação não contém preços, pedidos ou nomes de teste pré-preenchidos.
+PUBLICAÇÃO
+O código foi preparado, mas não foi publicado no GitHub ou na Cloudflare.
+Não foram criados pedidos nem pagamentos reais.
+A configuração existente do Worker e a validação de preços foram preservadas.
+Os códigos de acesso não estão no HTML, nos ficheiros JavaScript ou no ZIP.
+FINANCE_CODE deve ser definido como segredo no Worker.
 
-TESTE APÓS PUBLICAÇÃO
-- Publicar uma fotografia e um preço em cada sobremesa.
-- Selecionar e desmarcar o almoço pelo mesmo botão.
-- Enviar um pedido só de sobremesa, com várias doses.
-- Enviar um pedido misto e comparar total visível, PDF e cozinha.
-- Confirmar no telemóvel que o PDF descarrega e abre.
-- Consultar um pedido antigo: deve manter a indicação de preço não registado.
+VERIFICAR APÓS PUBLICAR
+1. Abra o site no computador e no telemóvel, atualizado com Ctrl+F5.
+2. Confirme preços e fotografias das sobremesas na ementa.
+3. Faça um pedido, confirme o total e descarregue o PDF.
+4. Abra o PDF num leitor e confirme nome, dias, doses, preços e total.
+5. Entre na cozinha e confirme as doses do mesmo pedido.
+6. Em Finanças, entre com o código privado. O código da cozinha deve falhar.
+7. Registe um pagamento parcial e confirme o valor em falta.
+8. Use Marcar como pago e confirme que o saldo passa a zero.
+9. Atualize a página, entre novamente e confirme que o pagamento permanece.
+10. Consulte uma semana anterior em Pedidos e em Finanças.
+11. Ao publicar outra semana, confirme que os pedidos anteriores continuam
+    acessíveis no seletor e que os seus preços não mudaram.
+
+O teste visual, a abertura do PDF num leitor e o ensaio entre dispositivos
+ficam por realizar após publicação.

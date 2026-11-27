@@ -1,10 +1,10 @@
-ALMOÇOS DA D. PAULA — VERSÃO 6
-24 de novembro de 2026
+ALMOÇOS DA D. PAULA — VERSÃO 7
+27 de novembro de 2026
 
 ATUALIZAR O SITE EXISTENTE
 
-1. Descarregue Almocos-v6-Atualizacao.zip e extraia-o.
-   Esta atualização contém apenas:
+1. Descarregue Almocos-v7-Atualizacao.zip e extraia-o.
+   A atualização contém apenas estes três ficheiros:
    - index.html
    - servidor/worker.mjs
    - servidor/validation.mjs
@@ -12,66 +12,90 @@ ATUALIZAR O SITE EXISTENTE
 2. Abra https://github.com/brunexm3d-ui/Almocos-da-D.Paula
    Na raiz do repositório, use Add file → Upload files.
    Arraste o index.html e a pasta servidor extraídos da atualização.
-   Confirme que os dois ficheiros .mjs ficam dentro de servidor e faça
-   Commit changes na branch main.
+   Confirme que os dois ficheiros .mjs ficam dentro de servidor.
+   Faça Commit changes na branch main.
+   Use os ficheiros extraídos, não carregue o próprio ZIP.
 
-3. Aguarde que GitHub Pages e Cloudflare terminem a publicação.
-   O frontend e o servidor precisam dos três ficheiros novos.
-   Se aparecer indisponível enquanto um ainda está a publicar, aguarde
-   ambos terminarem e atualize a página com Ctrl+F5.
+3. Aguarde as publicações do GitHub Pages e da Cloudflare.
+   Na Cloudflare, o Worker existente chama-se almocos-da-d-paula.
+   Em Deployments, confirme que a publicação mais recente terminou com sucesso.
+   O site e o servidor precisam dos três ficheiros desta atualização.
 
-4. Abra https://brunexm3d-ui.github.io/Almocos-da-D.Paula/
+4. Na Cloudflare, abra Workers & Pages → almocos-da-d-paula → Settings.
+   Na secção Variables and Secrets, clique Add.
+   Type: Secret
+   Variable name: FINANCE_CODE
+   Value: o código privado que escolheu nesta conversa.
+   Clique Deploy para aplicar.
+   O código deve ter pelo menos 12 caracteres e ser diferente do ADMIN_CODE.
+   Esta é uma variável do Worker em execução, não uma Build variable.
+   Mantenha ADMIN_CODE e a ligação DB existentes.
+   O valor do código não está nestes ficheiros para não ser publicado no GitHub.
+
+5. Abra https://brunexm3d-ui.github.io/Almocos-da-D.Paula/
+   Atualize a página com Ctrl+F5.
    Entre em A cozinha → Ementa.
-   Preencha Preço por dose (€) em cada prato e sobremesa disponível.
-   Escolha as fotografias das sobremesas e clique em Publicar ementa.
-   Pode usar vírgula ou ponto; por exemplo, 5,50 ou 5.50.
-   Use 0 apenas quando o produto for oferecido.
-   Um campo vazio significa preço por definir: esse produto não aceita
-   novos pedidos e impede publicar a ementa com pedidos abertos.
+   Defina Preço por dose (€) em cada prato e sobremesa disponível.
+   Pode usar 5,50 ou 5.50; use 0 para produtos oferecidos.
+   Adicione as fotografias e clique em Publicar ementa.
 
-5. Confirme com um pedido real: escolha doses, verifique o total e envie.
-   Depois de Pedido guardado, clique em Descarregar PDF do pedido.
-   Na cozinha → Pedidos, confirme o mesmo total e as doses por dia.
+6. Abra Finanças e entre com o código privado.
+   A tabela de pagamentos é criada automaticamente na primeira consulta.
+   Não precisa de abrir a consola D1, executar SQL nem apagar dados.
 
-A atualização não exige criar tabelas, executar SQL, apagar pedidos,
-recriar a base nem alterar o código da cozinha.
-A base a-mesa e o segredo ADMIN_CODE existentes continuam a ser usados.
-O pacote completo inclui a configuração para referência; para atualizar
-esta instalação prefira o ZIP de três ficheiros.
+COMO USAR AS FINANÇAS
 
-O QUE MUDOU
+- Começa em Todas as semanas. Pode escolher uma semana específica.
+- Procure um colega pelo nome ou filtre Por pagar / por apurar e Pagos.
+- Cada pedido mostra o nome, referência, dias, produtos, doses e observações.
+- O total do pedido vem dos preços guardados na confirmação.
+- Valor já pago (€) é o total recebido até agora, não apenas a última entrega.
+  Exemplo: num pedido de 15,50 €, recebeu 5 €. Escreva 5,00 e guarde.
+  Ficam 10,50 € por pagar. Se receber mais 3 €, altere o valor pago para 8,00.
+- Marcar como pago regista que recebeu o total do pedido.
+- Para corrigir um engano, altere Valor já pago e guarde novamente.
+- Os totais no topo seguem a semana, o nome e o estado selecionados.
+- Pedidos antigos sem preços permitem indicar Total combinado (€).
+  Esse total fica nas Finanças. Não inventa preços por prato nem altera o PDF antigo.
+- O botão PDF do pedido descarrega o resumo original, com o total do pedido.
+  Não é um recibo de pagamento nem mostra o saldo atualizado.
+- Use Sair das Finanças quando terminar. A sessão termina também ao recarregar
+  a página e expira no servidor após oito horas.
+- O código da cozinha não permite abrir as Finanças.
+- Esta área regista pagamentos; não cobra dinheiro nem envia emails.
 
-- O botão Não quero foi removido. Clique em Quero almoço para selecionar;
-  clique novamente no mesmo botão para desmarcar.
-- Continuam a ser permitidos pedidos só de sobremesa.
-- Cada sobremesa permite fotografia JPG, PNG ou WebP, com pré-visualização
-  e opção Retirar fotografia. Publique para guardar.
+PUBLICAR A PRÓXIMA SEMANA SEM PERDER OS PEDIDOS
+
+1. Em A cozinha → Ementa, escolha a segunda-feira da próxima semana.
+2. Atualize os pratos, as sobremesas, fotografias, alergénios e preços.
+3. Clique em Publicar ementa.
+4. Em A cozinha → Pedidos, use Semana dos pedidos para consultar a semana anterior.
+   Os contadores e os PDF correspondem à semana selecionada.
+5. Em Finanças, as dívidas anteriores continuam acessíveis em Todas as semanas.
+
+Os colegas veem uma única ementa: a última publicada.
+Pode publicá-la na quinta-feira e continuar a consultar os pedidos já recebidos
+da semana anterior. A consulta do histórico não altera a ementa pública.
+O agendamento diário elimina sessões e limites expirados; não apaga pedidos
+nem pagamentos. A atualização não recupera pedidos apagados anteriormente.
+
+PREÇOS, FOTOGRAFIAS E PDF
+
 - A cozinha define um preço por dose em cada prato e sobremesa.
-- O total aparece antes de enviar o pedido.
-- O servidor calcula os preços e guarda as quantidades, os preços unitários
-  e os totais com o pedido. Alterar a ementa não altera pedidos já guardados.
-- O PDF inclui nome, referência, dias, produtos, doses, preços, subtotais,
-  total a pagar e observações.
-- O PDF é descarregado no site, sem emails nem recolha de contacto.
-- Na cozinha, cada pedido também permite Descarregar PDF.
-- Ao voltar à ementa, o PDF do último pedido confirmado fica acessível
-  enquanto a página continuar aberta. Não há histórico público por nome;
-  depois de fechar ou recarregar, a cozinha pode descarregar o PDF novamente.
-- Pedidos anteriores sem preços continuam visíveis e indicam
-  Preço não registado neste pedido. Os preços novos não são retroativos.
-
-MANTÉM-SE
-
-- Ementa com cinco dias e duas sobremesas por semana.
-- Fotografias dos pratos, alergénios, nome e observações.
-- Doses de almoço e sobremesa independentes, entre 1 e 99.
-- Contadores grandes: almoços a verde, sobremesas a roxo.
-- Cozinha protegida e botão Mostrar/Ocultar código.
-- Hora limite de pedidos em Europe/Lisbon.
-- Pedidos confirmados apenas após resposta do servidor.
-- Nova tentativa de um pedido idêntico reutiliza a referência, sem duplicar.
-- Sem demonstração, envio de emails ou armazenamento local dos pedidos.
-- O agendamento diário remove sessões e limites expirados; não apaga pedidos.
+- Os colegas veem os preços e o total antes de enviar.
+- Após a confirmação no servidor, podem descarregar o PDF com nome, referência,
+  dias, produtos, quantidades, preços unitários, subtotais, total e observações.
+- O servidor calcula os valores. Alterações posteriores aos preços não mudam
+  os pedidos já confirmados.
+- A cozinha e as Finanças também podem descarregar o PDF de cada pedido.
+- O último PDF confirmado fica acessível no mesmo navegador enquanto a página
+  continuar aberta; não existe histórico público pesquisável por nome.
+- Pedidos antigos guardados sem preços continuam com essa indicação no PDF.
+- Fotografias das sobremesas: JPG, PNG ou WebP, com opção Retirar fotografia.
+- Mantêm-se pedidos só de sobremesa, doses independentes entre 1 e 99,
+  alergénios, observações e contadores de almoços a verde e sobremesas a roxo.
+- O botão Não quero foi retirado. Clique novamente em Quero almoço para desmarcar.
+- Sem contactos obrigatórios, emails ou demonstração.
 
 CONFIGURAÇÃO EXISTENTE
 
@@ -86,16 +110,19 @@ Branch: main
 Root directory na Cloudflare: servidor
 Build command: vazio
 Deploy command: npx wrangler deploy
-Segredo de execução: ADMIN_CODE, já definido no painel da Cloudflare.
+Segredos de execução: ADMIN_CODE (existente) e FINANCE_CODE (novo).
 
-O protocolo da API passa a schemaVersion 5; o nome comercial do pacote
-é versão 6. O esquema SQL mantém-se. Os campos novos ficam nos dados JSON.
+A versão 7 do pacote mantém schemaVersion 5 na API.
+A nova tabela payments é criada automaticamente e é independente do JSON
+dos pedidos. O schema.sql do pacote completo inclui-a para instalações novas.
+Não recrie a base existente nem volte a executar comandos de limpeza.
+Para esta atualização, use o ZIP de três ficheiros.
 
-BASE E VERIFICAÇÃO
+VERIFICAÇÃO
 
-Este pacote parte da última versão 5 entregue nesta conversa.
-Não foi possível comparar o código atualmente publicado no GitHub.
-Os dados de ementas e pedidos guardados em D1 não estão neste pacote.
-Os testes de lógica, API simulada e estrutura PDF estão em VERIFICACAO.txt.
-A publicação e o teste visual e entre dispositivos ficam por realizar
-na instalação do utilizador.
+Este pacote parte da versão 6 entregue nesta conversa.
+Não foi comparado com eventuais alterações feitas diretamente no GitHub.
+Não foram alterados os dados reais de ementas, pedidos ou pagamentos.
+Consulte VERIFICACAO.txt para os testes e a verificação após publicação.
+Documentação de segredos da Cloudflare:
+https://developers.cloudflare.com/workers/configuration/secrets/

@@ -62,10 +62,29 @@
 .order-value{color:var(--green)!important;font-weight:650}.order-pdf{margin-top:8px}
 @media(max-width:900px){.dessert-gallery-card{grid-template-columns:1fr}.dessert-gallery-card .dessert-photo{height:170px}}
 @media(max-width:520px){.dessert-gallery-grid{grid-template-columns:1fr}.dessert-gallery-card{grid-template-columns:110px minmax(0,1fr);gap:12px}.dessert-gallery-card .dessert-photo{height:120px}.dessert-gallery-card .allergen-info{grid-column:1/-1}}
+
+.week-filter{max-width:560px;margin:0 0 22px}
+.finance-filters{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;align-items:end}
+.finance-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:12px 0}
+.finance-total{border:1px solid var(--line);background:var(--white);border-radius:12px;padding:20px}
+.finance-total span{display:block;font-size:.82rem;color:var(--muted)}
+.finance-total strong{display:block;font-size:clamp(1.5rem,3vw,2.2rem);margin-top:9px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.finance-total.received strong{color:var(--green)}.finance-total.due strong{color:var(--orange)}
+.finance-order{scroll-margin-top:24px}.finance-order .order-top{align-items:flex-start}
+.payment-state{font-size:.8rem;padding:7px 11px;border-radius:20px;white-space:nowrap;background:#f2eee4;color:#5d5036}
+.payment-state.paid{background:#e9f2e8;color:#244c34}.payment-state.partial{background:#fff0db;color:#815014}
+.finance-values{display:flex;gap:24px;flex-wrap:wrap;margin:15px 0}
+.finance-values span{font-size:.78rem;color:var(--muted)}.finance-values strong{display:block;font-size:1.2rem;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums}
+.finance-values .remaining strong{color:var(--orange)}
+.payment-form{display:flex;gap:12px;flex-wrap:wrap;align-items:end;border-top:1px solid var(--line);padding-top:16px}
+.payment-form label{flex:1 1 170px;max-width:260px}.payment-form button{flex:0 1 auto}
+.finance-order ul{font-size:.85rem;line-height:1.8;padding-left:20px}
+.payment-feedback{margin-top:12px}
+@media(max-width:650px){.nav{flex-wrap:wrap}.tabs{flex-wrap:wrap}.finance-filters{grid-template-columns:1fr}.finance-totals{grid-template-columns:1fr}.finance-total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px}.finance-total strong{font-size:1.6rem;margin:0}.payment-form label{max-width:none}.finance-order .order-top{flex-wrap:wrap}.payment-form button{flex:1 1 auto}}
 </style>
 </head>
 <body>
-<header><div class="wrap nav"><a href="#ementa" class="brand" id="brandLink"><span class="brand-icon" aria-hidden="true">♧</span><div><span class="brand-name">à mesa</span><small>almoços da semana</small></div></a><nav class="tabs" aria-label="Navegação principal"><button type="button" id="publicTab" class="active">Ementa</button><button type="button" id="adminTab">A cozinha ↗</button></nav></div></header>
+<header><div class="wrap nav"><a href="#ementa" class="brand" id="brandLink"><span class="brand-icon" aria-hidden="true">♧</span><div><span class="brand-name">à mesa</span><small>almoços da semana</small></div></a><nav class="tabs" aria-label="Navegação principal"><button type="button" id="publicTab" class="active">Ementa</button><button type="button" id="adminTab">A cozinha ↗</button><button type="button" id="financeTab">Finanças</button></nav></div></header>
 <main class="wrap" id="app"><div class="loading"><span class="loading-spinner" aria-hidden="true"></span><p>A preparar a ementa…</p></div></main>
 <footer><div class="wrap footer-content"><span>à mesa.</span><span>A ementa da equipa. Almoço, sobremesa ou ambos.</span><span id="footerMode">Almoços da semana</span></div></footer>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -218,29 +237,31 @@ function apiBase(){
 }
 async function call(method,...args){
  const base=apiBase();
- const endpoint={getPublicMenu:['GET','menu'],adminLogin:['POST','login'],adminLogout:['POST','logout'],getAdminData:['GET','admin'],publishMenu:['PUT','menu'],submitOrder:['POST','orders']}[method];
+ const endpoint={getPublicMenu:['GET','menu'],adminLogin:['POST','login'],adminLogout:['POST','logout'],getAdminData:['GET','admin'],publishMenu:['PUT','menu'],submitOrder:['POST','orders'],financeLogin:['POST','finance/login'],financeLogout:['POST','finance/logout'],getFinanceData:['GET','finance'],savePayment:['PUT','finance/payments']}[method];
  if(!endpoint)throw Error('Operação inválida.');
  const headers={'Accept':'application/json'};
- if(['adminLogout','getAdminData','publishMenu'].includes(method))headers.Authorization='Bearer '+args[0];
+ if(['adminLogout','getAdminData','publishMenu','financeLogout','getFinanceData','savePayment'].includes(method))headers.Authorization='Bearer '+args[0];
  let body;
- if(method==='adminLogin')body={code:args[0]};
- if(method==='publishMenu')body=args[1];
+ if(method==='adminLogin'||method==='financeLogin')body={code:args[0]};
+ if(method==='publishMenu'||method==='savePayment')body=args[1];
  if(method==='submitOrder')body=args[0];
  if(body)headers['Content-Type']='application/json';
+ const suffix=(method==='getAdminData'||method==='getFinanceData')&&args[1]?'?week='+encodeURIComponent(args[1]):'';
  let response;
- try{response=await fetch(base+'/api/'+endpoint[1],{method:endpoint[0],headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});}
- catch{throw Error('Não foi possível contactar a cozinha. A operação não foi confirmada. Tente novamente quando tiver ligação.');}
+ try{response=await fetch(base+'/api/'+endpoint[1]+suffix,{method:endpoint[0],headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});}
+ catch{throw Error('Não foi possível contactar o serviço. A operação não foi confirmada. Tente novamente quando tiver ligação.');}
  let result;
  try{result=await response.json();}
- catch{throw Error('A ligação à cozinha não devolveu uma resposta válida. A operação não foi confirmada.');}
- if(!response.ok)throw Error(result?.error||'Não foi possível concluir. Tente novamente.');
+ catch{throw Error('O serviço não devolveu uma resposta válida. A operação não foi confirmada.');}
+ if(!response.ok){const error=Error(result?.error||'Não foi possível concluir. Tente novamente.');error.status=response.status;throw error;}
  if(method==='submitOrder'&&result?.id!==args[0].id)throw Error('Não foi possível confirmar o registo do pedido. Tente novamente.');
- if(method==='adminLogin'&&(typeof result!=='string'||!/^[a-f0-9]{64}$/.test(result)))throw Error('Não foi possível confirmar a entrada na cozinha.');
+ if(['adminLogin','financeLogin'].includes(method)&&(typeof result!=='string'||!/^[a-f0-9]{64}$/.test(result)))throw Error('Não foi possível confirmar a entrada.');
  return result;
 }
 
 /* Organizador semanal: almoços e sobremesas independentes. */
 let menu,choices={},draft={},token='',view='public',adminPage='menu',requestId=uuid(),sending=false,uploading=0,toastTimer,selectedRevision,lastReceipt=null;
+let ordersWeek='',historyData=null,adminRequestId=0,financeToken='',financeWeek='all',financeOrders=[],financeWeeks=[],financePublishedWeek='',financeRequestId=0,financeSaving=0,financeSearch='',financeStatus='all';
 const customer={name:'',note:''};
 function menuFromServer(data){
  if(data?.schemaVersion!==5)throw Error('A cozinha está a atualizar o serviço. Tente novamente dentro de momentos.');
@@ -257,7 +278,7 @@ function selectedItems(){
  });
 }
 function setBusy(flag){
- $('#publicTab').disabled=flag;$('#adminTab').disabled=flag;
+ $('#publicTab').disabled=flag;$('#adminTab').disabled=flag;$('#financeTab').disabled=flag;
  $$('#orderForm input,#orderForm textarea,#menuGrid button,#menuGrid input,#menuGrid select').forEach(el=>el.disabled=flag);
 }
 function dessertImage(d,extra=''){
@@ -280,7 +301,7 @@ function selectionCost(items){
 function priceField(cents,attribute){return '<label class="full">Preço por dose (€)<input type="text" inputmode="decimal" '+attribute+' maxlength="7" placeholder="Ex.: 5,50" value="'+esc(priceInputValue(cents))+'"></label>';}
 
 function renderPublic(){
- view='public';$('#publicTab').classList.add('active');$('#adminTab').classList.remove('active');
+ view='public';adminRequestId++;financeRequestId++;$('#publicTab').classList.add('active');$('#adminTab').classList.remove('active');$('#financeTab').classList.remove('active');
  $('#app').innerHTML='<section class="hero"><div><span class="eyebrow">A semana da equipa, organizada</span><h1>O almoço tratado.<br>A semana mais leve.</h1><p>'+esc(menu.intro)+'</p></div><div class="hero-art">'+heroArt+'<span class="stamp">Feito<br>com carinho</span></div></section>'+
  '<section class="week-heading"><div><h2>'+esc(menu.title)+'</h2><p>'+fmtDate(menu.weekStart,{day:'numeric'})+' a '+fmtDate(addDays(menu.weekStart,4),{day:'numeric',month:'long'})+' · Pedidos até às '+esc(menu.cutoffTime)+' do próprio dia</p></div><span class="pill">'+(menu.accepting?'Escolha os seus dias':'Pedidos fechados')+'</span></section>'+
  dessertGallery()+'<div class="layout"><div class="menu-grid" id="menuGrid"></div><aside class="summary" id="summary" aria-label="O seu pedido"><h2>O seu pedido</h2><p class="summary-intro">Almoço, sobremesa ou ambos. Indique as doses de cada um.</p><div id="selectedMeals" aria-live="polite"></div>'+
@@ -507,7 +528,7 @@ function togglePassword(input,button){
  button.setAttribute('aria-label',visible?'Ocultar código':'Mostrar código');
 }
 async function showAdmin(){
- view='admin';$('#adminTab').classList.add('active');$('#publicTab').classList.remove('active');
+ view='admin';financeRequestId++;const loginRequest=++adminRequestId;$('#adminTab').classList.add('active');$('#publicTab').classList.remove('active');$('#financeTab').classList.remove('active');
  try{apiBase();}catch(e){showUnavailable(e,true);return;}
  if(token){await renderAdmin();return;}
  $('#app').innerHTML='<section class="login panel"><span class="eyebrow">A cozinha</span><h2>Entrada reservada.</h2><p>Introduza o código para gerir a ementa e os pedidos.</p>'+
@@ -517,19 +538,48 @@ async function showAdmin(){
  $('#togglePassword').onclick=()=>togglePassword($('#adminPassword'),$('#togglePassword'));
  $('#loginForm').onsubmit=async event=>{
   event.preventDefault();const button=$('[type="submit"]',event.currentTarget);button.disabled=true;
-  try{token=await call('adminLogin',$('#adminPassword').value);await renderAdmin();}
-  catch(e){const f=$('#loginFeedback');if(f)feedback(f,e.message);button.disabled=false;}
+  try{const nextToken=await call('adminLogin',$('#adminPassword').value);if(view!=='admin'||loginRequest!==adminRequestId)return;token=nextToken;await renderAdmin();}
+  catch(e){const f=$('#loginFeedback');if(f&&view==='admin'&&loginRequest===adminRequestId)feedback(f,e.message);}
+  finally{button.disabled=false;}
  };
 }
+function validWeekStart(s){return validDate(s)&&dateObj(s).getUTCDay()===1;}
+function weekRange(s){return fmtDate(s,{day:'2-digit',month:'2-digit',year:'numeric'})+' a '+fmtDate(addDays(s,4),{day:'2-digit',month:'2-digit',year:'numeric'});}
+function orderHistoryData(data){
+ if(!Array.isArray(data?.orderWeeks)||!validWeekStart(data.ordersWeek)||!Array.isArray(data.orders))throw Error('Atualize também o servidor para consultar o histórico.');
+ return data;
+}
 async function renderAdmin(){
+ const request=++adminRequestId;
  try{
-  const data=await call('getAdminData',token);draft=menuFromServer(data.menu);selectedRevision=draft.version;
+  const data=orderHistoryData(await call('getAdminData',token,ordersWeek));
+  if(view!=='admin'||request!==adminRequestId)return;
+  draft=menuFromServer(data.menu);selectedRevision=draft.version;ordersWeek=data.ordersWeek;historyData=data;
   $('#app').innerHTML='<div class="editor-head"><div><span class="eyebrow">A cozinha</span><h2>A semana, organizada.</h2><p>Publique a ementa e acompanhe as doses pedidas.</p></div><button id="logout" type="button">Sair</button></div>'+
    '<div class="editor-tabs"><button type="button" id="editMenu" class="'+(adminPage==='menu'?'active':'')+'">Ementa</button><button type="button" id="seeOrders" class="'+(adminPage==='orders'?'active':'')+'">Pedidos</button></div><div id="adminContent"></div>';
-  $('#logout').onclick=async()=>{try{await call('adminLogout',token);}catch(e){notify(e.message);}finally{token='';menu=structuredClone(draft);renderPublic();}};
+  $('#logout').onclick=async()=>{const old=token;token='';ordersWeek='';historyData=null;adminRequestId++;try{await call('adminLogout',old);}catch(e){notify(e.message);}if(view==='admin'){menu=structuredClone(draft);renderPublic();}};
   $('#editMenu').onclick=()=>{adminPage='menu';renderAdmin();};$('#seeOrders').onclick=()=>{adminPage='orders';renderAdmin();};
-  if(adminPage==='menu')renderEditor();else renderOrders(data.orders);
- }catch(e){token='';await showAdmin();feedback($('#loginFeedback'),e.message);}
+  if(adminPage==='menu')renderEditor();else renderOrders(data.orders,data.orderWeeks,data.ordersWeek);
+ }catch(e){
+  if(view!=='admin'||request!==adminRequestId)return;
+  if(e.status===401){token='';await showAdmin();if($('#loginFeedback'))feedback($('#loginFeedback'),e.message);}
+  else if($('#adminContent'))notify(e.message);
+  else{$('#app').innerHTML='<section class="login panel"><h2>Não foi possível abrir a cozinha.</h2><p>'+esc(e.message)+'</p><button id="retryAdmin" type="button">Tentar novamente</button></section>';$('#retryAdmin').onclick=renderAdmin;}
+ }
+}
+async function loadOrdersWeek(week){
+ const previous=historyData,request=++adminRequestId;
+ const select=$('#ordersWeek');if(select)select.disabled=true;
+ const body=$('#ordersBody');if(body)body.innerHTML='<p class="loading" role="status">A consultar os pedidos…</p>';
+ try{
+  const data=orderHistoryData(await call('getAdminData',token,week));
+  if(view!=='admin'||request!==adminRequestId)return;
+  ordersWeek=data.ordersWeek;historyData=data;renderOrders(data.orders,data.orderWeeks,data.ordersWeek);
+ }catch(e){
+  if(view!=='admin'||request!==adminRequestId)return;
+  if(e.status===401){token='';await showAdmin();if($('#loginFeedback'))feedback($('#loginFeedback'),e.message);}
+  else{if(previous){ordersWeek=previous.ordersWeek;renderOrders(previous.orders,previous.orderWeeks,previous.ordersWeek);}notify(e.message);}
+ }
 }
 function renderEditor(){
  $('#adminContent').innerHTML='<form id="menuForm"><section class="panel settings-grid"><label>Título da ementa<input name="title" maxlength="70" required value="'+esc(draft.title)+'"></label>'+
@@ -574,7 +624,7 @@ async function publish(event){
   next=requireMenuPrices(validateMenu(input));
  }catch(e){feedback($('#publishFeedback'),e.message);return;}
  const button=$('#publishButton');button.disabled=true;button.textContent='A publicar…';
- try{menu=menuFromServer(await call('publishMenu',token,next));choices={};requestId=uuid();notify('Ementa, fotografias e preços publicados.');renderPublic();window.scrollTo({top:0,behavior:'smooth'});}
+ try{menu=menuFromServer(await call('publishMenu',token,next));choices={};requestId=uuid();ordersWeek='';historyData=null;notify('Ementa, fotografias e preços publicados.');renderPublic();window.scrollTo({top:0,behavior:'smooth'});}
  catch(e){feedback($('#publishFeedback'),e.message);button.disabled=false;button.textContent='Publicar ementa';}
 }
 function dailyCounts(rows,days){
@@ -594,14 +644,15 @@ function countMarkup(number,label,kind){
  const size=number>=10000?' stat-number-small':number>=1000?' stat-number-compact':'';
  return '<div class="stat-count count-'+kind+'"><strong class="stat-number'+size+'">'+number+'</strong><span class="stat-label">'+label+'</span></div>';
 }
-function renderOrders(orders){
- const rows=orders.filter(o=>o.weekStart===draft.weekStart).map(orderView),totals=dailyCounts(rows,draft.days);
- $('#adminContent').innerHTML='<p class="fine" style="margin-bottom:18px">Semana de '+fmtDate(draft.weekStart,{day:'numeric',month:'long'})+' · '+rows.length+' respostas'+'</p>'+
+function renderOrders(orders,weeks,week){
+ const days=Array.from({length:5},(_,i)=>({date:addDays(week,i)}));
+ const rows=orders.filter(o=>o.weekStart===week).map(orderView),totals=dailyCounts(rows,days);
+ $('#adminContent').innerHTML='<label class="week-filter">Semana dos pedidos<select id="ordersWeek">'+weeks.map(w=>'<option value="'+esc(w.weekStart)+'" '+(w.weekStart===week?'selected':'')+'>'+esc(weekRange(w.weekStart))+' · '+w.orderCount+' pedidos'+(w.weekStart===draft.weekStart?' · ementa publicada':'')+'</option>').join('')+'</select></label><div id="ordersBody"><p class="fine" style="margin-bottom:18px">'+esc(weekRange(week))+' · '+rows.length+' pedidos</p>'+
   '<div class="stat-grid">'+totals.map((day,i)=>
    '<section class="stat day-stat" aria-labelledby="count-day-'+i+'"><h3 id="count-day-'+i+'" class="stat-day">'+esc(dates[i].split('-')[0])+'</h3><p class="stat-date">'+fmtDate(day.date,{day:'2-digit',month:'2-digit'})+'</p>'+
    '<div class="day-counts">'+countMarkup(day.lunches,'Almoços','lunch')+countMarkup(day.desserts,'Sobremesas','dessert')+'</div></section>'
   ).join('')+'</div>'+
-  '<div class="panel dessert-breakdown"><h3>Sobremesas por preparar</h3>'+totals.map(day=>
+  '<div class="panel dessert-breakdown"><h3>Sobremesas pedidas por dia</h3>'+totals.map(day=>
    '<p class="fine"><strong>'+esc(fmtDate(day.date,{weekday:'long'}))+'</strong> · '+
    (day.types.size?[...day.types].map(([name,n])=>'<strong class="dessert-dose">'+n+'</strong> × '+esc(name)).join(' · '):'Sem sobremesas pedidas')+'</p>'
   ).join('')+'</div>'+
@@ -609,13 +660,150 @@ function renderOrders(orders){
    '<p>Ref. '+esc(o.id.slice(0,8).toUpperCase())+'</p><ul>'+o.items.map(x=>'<li>'+esc(fmtDate(x.date,{weekday:'long'}))+': '+(x.want?x.quantity+' × '+esc(x.title):'sem almoço')+
    (x.dessert?'<br><strong>Sobremesa: '+x.dessert.quantity+' × '+esc(x.dessert.title)+'</strong>':' · sem sobremesa')+'</li>').join('')+'</ul>'+
    (o.note?'<p><strong>Observações:</strong> '+esc(o.note)+'</p>':'')+'<p class="order-value">'+(receiptPriced(o)?'Total a pagar: '+money(o.totalCents):'Preço não registado neste pedido')+'</p><button class="order-pdf" type="button" data-order-pdf="'+esc(o.id)+'">Descarregar PDF</button></article>').join(''):'<div class="empty">Ainda não há pedidos para esta semana.</div>')+
-  '</div><div class="admin-actions"><p class="fine">Todos os pedidos ficam neste painel. As sobremesas incluem os pedidos sem almoço.</p><button type="button" id="refreshOrders">Atualizar pedidos</button></div>';
- $('#refreshOrders').onclick=renderAdmin;
+  '</div><div class="admin-actions"><p class="fine">Todos os pedidos ficam neste painel. As sobremesas incluem os pedidos sem almoço.</p><button type="button" id="refreshOrders">Atualizar pedidos</button></div></div>';
+ $('#ordersWeek').onchange=event=>loadOrdersWeek(event.target.value);
+ $('#refreshOrders').onclick=()=>loadOrdersWeek(ordersWeek);
  $$('[data-order-pdf]').forEach(button=>button.onclick=()=>{
   const order=rows.find(o=>o.id===button.dataset.orderPdf);if(order)downloadOrderPdf(order);
  });
 }
+
+function financeInputValue(cents){return Number.isSafeInteger(cents)&&cents>=0?(cents/100).toFixed(2).replace('.',','):'';}
+function parseFinanceAmount(value,optional=false){
+ const s=String(value??'').trim();
+ if(!s&&optional)return null;
+ if(!/^\d{1,7}([.,]\d{1,2})?$/.test(s))throw Error('Indique um valor válido, por exemplo 12,50.');
+ const parts=s.replace(',','.').split('.'),cents=Number(parts[0])*100+Number((parts[1]||'').padEnd(2,'0'));
+ if(!Number.isSafeInteger(cents)||cents>999999999)throw Error('O valor é demasiado elevado.');
+ return cents;
+}
+function financeSummary(rows){
+ return rows.reduce((a,o)=>{
+  const f=o.financial;if(f.totalCents===null)a.unknown++;else{a.total+=f.totalCents;a.due+=f.dueCents;}
+  a.paid+=f.paidCents;return a;
+ },{total:0,paid:0,due:0,unknown:0});
+}
+function financeFilteredOrders(){
+ const term=financeSearch.trim().toLocaleLowerCase('pt-PT');
+ return financeOrders.filter(o=>(!term||o.name.toLocaleLowerCase('pt-PT').includes(term))&&(financeStatus==='all'||(financeStatus==='paid'?o.financial.status==='paid':o.financial.status!=='paid')));
+}
+async function showFinance(){
+ view='finance';adminRequestId++;const request=++financeRequestId;
+ $('#financeTab').classList.add('active');$('#adminTab').classList.remove('active');$('#publicTab').classList.remove('active');
+ if(financeToken){await loadFinance(financeWeek);return;}
+ $('#app').innerHTML='<section class="login panel"><span class="eyebrow">Finanças</span><h2>Contas dos almoços.</h2><p>Acesso privado para consultar e registar os pagamentos.</p>'+
+ '<form id="financeLoginForm"><label for="financePassword">Código das Finanças</label><div class="password-field"><input id="financePassword" type="password" required maxlength="200" autocomplete="current-password">'+
+ '<button id="financeTogglePassword" type="button" aria-controls="financePassword" aria-pressed="false" aria-label="Mostrar código">Mostrar</button></div><button class="primary wide" type="submit">Entrar nas Finanças →</button><p id="financeLoginFeedback" role="alert" hidden></p></form></section>';
+ $('#financeTogglePassword').onclick=()=>togglePassword($('#financePassword'),$('#financeTogglePassword'));
+ $('#financeLoginForm').onsubmit=async event=>{
+  event.preventDefault();const button=$('[type="submit"]',event.currentTarget);button.disabled=true;
+  try{
+   const next=await call('financeLogin',$('#financePassword').value);
+   if(view!=='finance'||request!==financeRequestId)return;
+   financeToken=next;await loadFinance(financeWeek);
+  }catch(e){const target=$('#financeLoginFeedback');if(target&&view==='finance'&&request===financeRequestId)feedback(target,e.message);}
+  finally{button.disabled=false;}
+ };
+}
+function financeData(data){
+ if(!Array.isArray(data?.orders)||!Array.isArray(data.orderWeeks)||!(data.ordersWeek==='all'||validWeekStart(data.ordersWeek))||data.orders.some(o=>!o.financial))throw Error('Atualize o servidor para abrir as Finanças.');
+ return data;
+}
+async function loadFinance(week){
+ if(financeSaving){notify('Aguarde que o pagamento termine de guardar.');return;}
+ const request=++financeRequestId;
+ const previous={week:financeWeek,orders:financeOrders,weeks:financeWeeks,published:financePublishedWeek};
+ const hadPanel=!!$('#financePanel');
+ if(hadPanel){$('#financeBody').innerHTML='<p class="loading" role="status">A consultar pagamentos…</p>';$('#financeWeek').disabled=true;$('#refreshFinance').disabled=true;}
+ else $('#app').innerHTML='<p class="loading" role="status">A abrir as Finanças…</p>';
+ try{
+  const data=financeData(await call('getFinanceData',financeToken,week));
+  if(view!=='finance'||request!==financeRequestId)return;
+  financeWeek=data.ordersWeek;financeOrders=data.orders;financeWeeks=data.orderWeeks;financePublishedWeek=data.publishedWeek;renderFinance();
+ }catch(e){
+  if(view!=='finance'||request!==financeRequestId)return;
+  if(e.status===401){financeToken='';financeOrders=[];await showFinance();if($('#financeLoginFeedback'))feedback($('#financeLoginFeedback'),e.message);}
+  else if(hadPanel){financeWeek=previous.week;financeOrders=previous.orders;financeWeeks=previous.weeks;financePublishedWeek=previous.published;renderFinance();notify(e.message);}
+  else{$('#app').innerHTML='<section class="login panel"><h2>Não foi possível abrir as Finanças.</h2><p>'+esc(e.message)+'</p><button id="retryFinance" type="button">Tentar novamente</button><button id="financeBackLogin" type="button">Voltar à entrada</button></section>';$('#retryFinance').onclick=()=>loadFinance(week);$('#financeBackLogin').onclick=()=>{financeToken='';financeOrders=[];showFinance();};}
+ }
+}
+function renderFinance(){
+ $('#app').innerHTML='<section id="financePanel"><div class="editor-head"><div><span class="eyebrow">Finanças</span><h2>Pedidos e pagamentos.</h2><p>Consulte quem pediu, registe o que recebeu e acompanhe o que falta pagar.</p></div><button id="financeLogout" type="button">Sair das Finanças</button></div>'+
+ '<div class="panel finance-filters"><label>Semana<select id="financeWeek"><option value="all" '+(financeWeek==='all'?'selected':'')+'>Todas as semanas</option>'+financeWeeks.map(w=>'<option value="'+esc(w.weekStart)+'" '+(financeWeek===w.weekStart?'selected':'')+'>'+esc(weekRange(w.weekStart))+' · '+w.orderCount+' pedidos</option>').join('')+'</select></label>'+
+ '<label>Procurar por nome<input id="financeSearch" type="search" maxlength="80" placeholder="Nome do colega" value="'+esc(financeSearch)+'"></label>'+
+ '<label>Pagamentos<select id="financeStatus"><option value="all" '+(financeStatus==='all'?'selected':'')+'>Todos</option><option value="unpaid" '+(financeStatus==='unpaid'?'selected':'')+'>Por pagar / por apurar</option><option value="paid" '+(financeStatus==='paid'?'selected':'')+'>Pagos</option></select></label></div>'+
+ '<div id="financeBody"><p class="fine">Totais dos pedidos apresentados</p><div id="financeTotals" aria-live="polite"></div><div id="financeOrders">'+financeOrders.map(financeOrderHTML).join('')+'</div><p class="empty" id="financeEmpty" hidden>Não há pedidos para estes filtros.</p></div>'+
+ '<div class="admin-actions"><p class="fine">Os pagamentos são registados aqui. Os PDF mantêm o total original de cada pedido.</p><button id="refreshFinance" type="button">Atualizar pagamentos</button></div></section>';
+ $('#financeWeek').onchange=event=>loadFinance(event.target.value);
+ $('#financeSearch').oninput=event=>{financeSearch=event.target.value;applyFinanceFilters();};
+ $('#financeStatus').onchange=event=>{financeStatus=event.target.value;applyFinanceFilters();};
+ $('#refreshFinance').onclick=()=>loadFinance(financeWeek);
+ $('#financeLogout').onclick=async()=>{
+  const old=financeToken;financeToken='';financeOrders=[];financeWeeks=[];financeRequestId++;
+  try{await call('financeLogout',old);}catch(e){notify(e.message);}
+  if(view==='finance')showFinance();
+ };
+ for(const order of financeOrders)bindFinanceOrder(order);
+ applyFinanceFilters();
+}
+function financeOrderHTML(o){
+ const f=o.financial,status={paid:'Pago',partial:'Pagamento parcial',unpaid:'Por pagar',unknown:'Total por definir'}[f.status]||'Por apurar';
+ return '<article class="panel finance-order" id="finance-order-'+esc(o.id)+'"><div class="order-top"><div><h3>'+esc(o.name)+'</h3><p class="fine">Semana de '+esc(weekRange(o.weekStart))+'<br>Ref. '+esc(o.id)+'</p></div><span class="payment-state '+esc(f.status)+'">'+status+'</span></div>'+
+ '<ul>'+o.items.map(x=>'<li><strong>'+esc(fmtDate(x.date,{weekday:'long',day:'2-digit',month:'2-digit'}))+'</strong> · '+(x.want?x.quantity+' × '+esc(x.title)+(Number.isSafeInteger(x.lunchTotalCents)?' · '+money(x.lunchTotalCents):''):'')+
+ (x.dessert?(x.want?'<br>':'')+x.dessert.quantity+' × '+esc(x.dessert.title)+(Number.isSafeInteger(x.dessert.lineTotalCents)?' · '+money(x.dessert.lineTotalCents):''):'')+'</li>').join('')+'</ul>'+
+ (o.note?'<p class="fine"><strong>Observações:</strong> '+esc(o.note)+'</p>':'')+
+ '<div class="finance-values"><span>Total<strong>'+money(f.totalCents)+'</strong></span><span>Pago<strong>'+money(f.paidCents)+'</strong></span><span class="remaining">Falta pagar<strong>'+money(f.dueCents)+'</strong></span></div>'+
+ (f.needsTotal?'<p class="fine">Pedido antigo sem preços. Pode indicar aqui o total combinado; o PDF original mantém-se.</p>':'')+
+ '<form class="payment-form">'+(f.needsTotal?'<label>Total combinado (€)<input data-payment-total inputmode="decimal" type="text" maxlength="12" value="'+esc(financeInputValue(f.totalCents))+'" placeholder="Ex.: 15,50"></label>':'')+
+ '<label>Valor já pago (€)<input data-payment-paid inputmode="decimal" type="text" maxlength="12" required value="'+esc(financeInputValue(f.paidCents))+'"></label>'+
+ '<button type="submit" class="primary">Guardar pagamento</button><button type="button" data-payment-full>Marcar como pago</button><button type="button" data-finance-pdf>PDF do pedido</button></form><p class="payment-feedback" role="alert" hidden></p></article>';
+}
+function applyFinanceFilters(){
+ const rows=financeFilteredOrders(),ids=new Set(rows.map(o=>o.id));
+ for(const o of financeOrders){const card=document.getElementById('finance-order-'+o.id);if(card)card.hidden=!ids.has(o.id);}
+ const t=financeSummary(rows),target=$('#financeTotals');if(!target)return;
+ target.innerHTML='<div class="finance-totals"><div class="finance-total"><span>Total dos pedidos</span><strong>'+money(t.total)+'</strong></div><div class="finance-total received"><span>Recebido</span><strong>'+money(t.paid)+'</strong></div><div class="finance-total due"><span>Falta receber</span><strong>'+money(t.due)+'</strong></div></div>'+
+ (t.unknown?'<p class="fine">'+t.unknown+' pedido(s) com total por definir. Esses valores ainda não entram nos totais.</p>':'');
+ $('#financeEmpty').hidden=rows.length>0;
+}
+function bindFinanceOrder(o){
+ const card=document.getElementById('finance-order-'+o.id);if(!card)return;
+ $('.payment-form',card).onsubmit=event=>{event.preventDefault();saveFinancePayment(o,card,false);};
+ $('[data-payment-full]',card).onclick=()=>saveFinancePayment(o,card,true);
+ $('[data-finance-pdf]',card).onclick=()=>downloadOrderPdf(o);
+}
+async function saveFinancePayment(o,card,full){
+ const message=$('.payment-feedback',card);let paid,totalOverride=null;
+ try{
+  if(o.financial.needsTotal)totalOverride=parseFinanceAmount($('[data-payment-total]',card).value,true);
+  const total=o.financial.needsTotal?totalOverride:o.financial.totalCents;
+  paid=full?total:parseFinanceAmount($('[data-payment-paid]',card).value);
+  if(paid===null||(total===null&&paid>0))throw Error('Indique primeiro o total deste pedido.');
+  if(total!==null&&paid>total)throw Error('O valor pago não pode ultrapassar o total do pedido.');
+ }catch(e){feedback(message,e.message);return;}
+ const request=financeRequestId,session=financeToken;
+ const controls=$$('input,button',card);controls.forEach(c=>c.disabled=true);
+ financeSaving++;if($('#financeWeek'))$('#financeWeek').disabled=true;if($('#refreshFinance'))$('#refreshFinance').disabled=true;
+ message.hidden=true;
+ try{
+  const next=await call('savePayment',session,{orderId:o.id,paidCents:paid,totalOverrideCents:totalOverride,version:o.financial.version});
+  if(!next?.financial||next.id!==o.id)throw Error('Não foi possível confirmar o pagamento. Atualize as Finanças.');
+  if(view!=='finance'||request!==financeRequestId||session!==financeToken)return;
+  financeOrders=financeOrders.map(row=>row.id===o.id?next:row);
+  card.outerHTML=financeOrderHTML(next);bindFinanceOrder(next);applyFinanceFilters();notify('Pagamento guardado.');
+ }catch(e){
+  if(view!=='finance'||request!==financeRequestId||session!==financeToken)return;
+  if(e.status===401){financeToken='';financeOrders=[];await showFinance();if($('#financeLoginFeedback'))feedback($('#financeLoginFeedback'),e.message);}
+  else feedback(message,e.message);
+ }finally{
+  financeSaving=Math.max(0,financeSaving-1);controls.forEach(c=>c.disabled=false);
+  if($('#financeWeek'))$('#financeWeek').disabled=financeSaving>0;
+  if($('#refreshFinance'))$('#refreshFinance').disabled=financeSaving>0;
+ }
+}
+
 async function refreshPublic(){
+ view='public';adminRequestId++;financeRequestId++;
  try{const next=menuFromServer(await call('getPublicMenu'));if(!menu||next.version!==menu.version){choices={};requestId=uuid();}menu=next;renderPublic();}
  catch(e){notify(e.message);}
 }
@@ -630,6 +818,7 @@ async function init(){
  try{menu=menuFromServer(await call('getPublicMenu'));renderPublic();}
  catch(e){showUnavailable(e);}
 }
+$('#financeTab').onclick=()=>showFinance();
 $('#adminTab').onclick=()=>showAdmin();$('#publicTab').onclick=refreshPublic;
 $('#brandLink').onclick=e=>{e.preventDefault();if(!sending)refreshPublic();};
 init();
