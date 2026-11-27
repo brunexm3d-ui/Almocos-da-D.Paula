@@ -1,25 +1,54 @@
-VERIFICAÇÃO DA VERSÃO 5 — 13/11/2026
+VERIFICAÇÃO DA VERSÃO 6 — 24/11/2026
 
-12 verificações passaram em JavaScript.
-Respostas de rede, URLs e elementos da página simulados.
-Não houve publicação, ensaio numa base D1 real nem teste visual em navegador.
+30 verificações de lógica passaram em JavaScript.
+Testes de interface com elementos simulados; testes da API com base de dados,
+pedidos HTTP, criptografia e respostas simulados. Não foi usada a base real.
 
-PASSOU — Sem configuração, não aceita pedidos nem autenticação local
-PASSOU — Sem configuração, mostra estado de preparação sem formulário de pedido
-PASSOU — Recusa ligação HTTP e URL com credenciais
-PASSOU — Pedidos usam POST para a API e só aceitam a referência confirmada
-PASSOU — Falha de rede não transforma o pedido num registo local
-PASSOU — Resposta ilegível, erro HTTP e referência errada não confirmam o pedido
-PASSOU — Entrada e consultas da cozinha exigem token válido do servidor
-PASSOU — Servidor anterior ao contrato sem emails continua recusado
-PASSOU — Limite de pedidos por data e hora é aplicado sem exceção de teste
-PASSOU — Sobremesa sem almoço conserva doses e contagem independente
-PASSOU — Primeira base de dados começa vazia e com pedidos fechados
-PASSOU — Não inclui dados de teste, armazenamento local, código local nem funções de email
+PASSOU — Preços: vírgula, ponto, zero e cêntimos exatos
+PASSOU — Preços: negativos, casas extra e notação exponencial rejeitados
+PASSOU — Migração de ementa antiga sem inventar preços
+PASSOU — Preços obrigatórios ao abrir pedidos
+PASSOU — Fotografias das sobremesas preservadas e validadas
+PASSOU — Total calculado no servidor ignora preços enviados pelo cliente
+PASSOU — Sobremesa sem almoço com quantidade própria
+PASSOU — Pedidos vazios e só recusas rejeitados
+PASSOU — Preço em falta e quantidades inválidas rejeitados
+PASSOU — Hora limite, revisão e versão antiga respeitadas
+PASSOU — Preços guardados resistem à alteração da ementa
+PASSOU — Histórico permanece sem preços retroativos
+PASSOU — Resumo e contadores independentes
+PASSOU — Sem botão Não quero; foto e preço visíveis
+PASSOU — Campos novos renderizados na ementa e cozinha
+PASSOU — Estrutura PDF, offsets, acentos, produtos e total
+PASSOU — PDF multipágina com cinco dias e textos longos
+PASSOU — PDF antigo mostra valor não registado
+PASSOU — API guarda valores e devolve comprovativo completo
+PASSOU — Repetir pedido após mudança de preços devolve o original
+PASSOU — Referência repetida com conteúdo diferente é rejeitada
+PASSOU — Conflito entre leitura e gravação não cria pedido
+PASSOU — Publicação permite sete fotografias válidas
+PASSOU — Publicar sem preço disponível devolve erro 400
+PASSOU — Publicação e acesso a pedidos continuam protegidos
+PASSOU — Painel devolve os valores guardados de cada pedido
+PASSOU — Mesmo botão seleciona e desmarca almoço sem apagar sobremesa
+PASSOU — Confirmar apresenta total e botão PDF com valores do servidor
+PASSOU — Falha de rede mantém a referência para tentar novamente
+PASSOU — Pedido confirmado sem PDF não pede novo envio
 
-O servidor e a estrutura de dados da versão 4 foram preservados.
-O frontend continua a exigir schemaVersion 4.
-Os ficheiros do servidor não foram modificados nesta alteração.
+O PDF foi gerado em bytes e foram verificados cabeçalho, objetos, referências,
+offsets, comprimentos dos streams, texto português e paginação.
+Não foi possível abrir o PDF num leitor nem testar visualmente num navegador.
+A geração utiliza fontes padrão PDF; suporta acentos portugueses e o euro.
+Caracteres fora da codificação Windows-1252 são substituídos por ? no PDF.
 
-O pacote exige a configuração de API_URL, DB, ALLOWED_ORIGIN e ADMIN_CODE.
-Nenhum endereço, conta ou base de dados real foi ativado nesta sessão.
+Não houve publicação no GitHub/Cloudflare nem alterações à base de dados.
+O esquema SQL e a configuração do Worker foram preservados.
+A aplicação não contém preços, pedidos ou nomes de teste pré-preenchidos.
+
+TESTE APÓS PUBLICAÇÃO
+- Publicar uma fotografia e um preço em cada sobremesa.
+- Selecionar e desmarcar o almoço pelo mesmo botão.
+- Enviar um pedido só de sobremesa, com várias doses.
+- Enviar um pedido misto e comparar total visível, PDF e cozinha.
+- Confirmar no telemóvel que o PDF descarrega e abre.
+- Consultar um pedido antigo: deve manter a indicação de preço não registado.

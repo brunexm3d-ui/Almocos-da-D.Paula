@@ -1,5 +1,5 @@
 /* A Mesa — API para GitHub Pages. Segredos apenas nas definições do Worker. */
-import {validateMenu,makeOrder,orderView} from './validation.mjs';
+import {validateMenu,makeOrder,orderView,requireMenuPrices} from './validation.mjs';
 
 class HttpError extends Error { constructor(status,message){super(message);this.status=status;} }
 const fail=(status,message)=>{throw new HttpError(status,message);};
@@ -15,9 +15,9 @@ function localNow(date=new Date()){
 function initialMenu(){
  const date=new Date(localNow().date+'T12:00:00Z');date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
  const start=date.toISOString().slice(0,10),blank={allergens:[],allergensReviewed:false,allergenNotes:''};
- return {schemaVersion:4,version:1,weekStart:start,title:'A ementa desta semana',intro:'Comida caseira, feita com carinho.',notice:'Consulte os ingredientes e alergénios com a cozinha.',cutoffTime:'10:00',accepting:false,
- days:Array.from({length:5},(_,i)=>{const d=new Date(date);d.setUTCDate(d.getUTCDate()+i);return {date:d.toISOString().slice(0,10),title:'',description:'',image:'',available:false,...blank};}),
- desserts:['dessert-a','dessert-b'].map(id=>({id,title:'',available:false,...blank}))};
+ return {schemaVersion:5,version:1,weekStart:start,title:'A ementa desta semana',intro:'Comida caseira, feita com carinho.',notice:'Consulte os ingredientes e alergénios com a cozinha.',cutoffTime:'10:00',accepting:false,
+ days:Array.from({length:5},(_,i)=>{const d=new Date(date);d.setUTCDate(d.getUTCDate()+i);return {date:d.toISOString().slice(0,10),title:'',description:'',image:'',priceCents:null,available:false,...blank};}),
+ desserts:['dessert-a','dessert-b'].map(id=>({id,title:'',image:'',priceCents:null,available:false,...blank}))};
 }
 async function readBody(request,max){
  if(!request.headers.get('Content-Type')?.toLowerCase().startsWith('application/json'))fail(415,'Formato inválido.');
@@ -50,10 +50,10 @@ async function requireAdmin(request,env){
  return tokenHash;
 }
 async function existingOrder(env,id,digest){
- const row=await env.DB.prepare('SELECT fingerprint FROM orders WHERE id=?').bind(id).first();
+ const row=await env.DB.prepare('SELECT fingerprint,data FROM orders WHERE id=?').bind(id).first();
  if(!row)return null;
  if(row.fingerprint!==digest)fail(409,'Esta referência já foi usada. Atualize a página antes de enviar outro pedido.');
- return {id};
+ return {id,receipt:orderView(JSON.parse(row.data))};
 }
 async function route(request,env,ctx){
  const url=new URL(request.url),path=url.pathname,method=request.method;
@@ -79,7 +79,9 @@ async function route(request,env,ctx){
  }
  if(method==='PUT'&&path==='/api/menu'){
   await requireAdmin(request,env);
-  const input=await readBody(request,950000),next=validated(()=>validateMenu(input));
+  const input=await readBody(request,1400000);
+  if(input?.schemaVersion!==5)fail(400,'Atualize a página antes de publicar a ementa com preços.');
+  const next=validated(()=>requireMenuPrices(validateMenu(input)));
   await getMenu(env);
   const oldVersion=next.version;next.version++;
   const result=await env.DB.prepare('UPDATE menu SET version=?,data=? WHERE id=1 AND version=?').bind(next.version,JSON.stringify(next),oldVersion).run();
@@ -103,7 +105,7 @@ async function route(request,env,ctx){
    const duplicate=await existingOrder(env,input.id,digest);if(duplicate)return json(duplicate);
    fail(409,'A ementa mudou. Atualize a página antes de enviar.');
   }
-  return json({id:order.id},201);
+  return json({id:order.id,receipt:orderView(order)},201);
  }
  fail(404,'Operação não encontrada.');
 }

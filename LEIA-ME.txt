@@ -1,114 +1,101 @@
-A MESA — ORGANIZADOR DE EMENTAS
-Versão 5 — configuração de 19 de novembro de 2026
-==============================================
+ALMOÇOS DA D. PAULA — VERSÃO 6
+24 de novembro de 2026
 
-ESTADO DA ATIVAÇÃO
-A configuração do servidor já contém:
-- Site: https://brunexm3d-ui.github.io/Almocos-da-D.Paula/
-- Origem permitida: https://brunexm3d-ui.github.io
-- Base D1 existente: a-mesa
-- ID: 29316a50-94bb-427c-a876-21a3e2bb8961
-- Nome do Worker a criar: a-mesa-api
+ATUALIZAR O SITE EXISTENTE
 
-A imagem enviada mostra a base criada, ainda sem tabelas.
-Faltam criar as tabelas, publicar o Worker e definir o segredo ADMIN_CODE.
-API_URL continua vazio até termos o endereço real do Worker.
-Conclua estes passos antes de substituir o index.html publicado.
-Descarregar este pacote não ativa o servidor nem altera o site online.
+1. Descarregue Almocos-v6-Atualizacao.zip e extraia-o.
+   Esta atualização contém apenas:
+   - index.html
+   - servidor/worker.mjs
+   - servidor/validation.mjs
 
-ATIVAÇÃO PELO NAVEGADOR
-Pode fazer estes passos nas páginas do GitHub e da Cloudflare, sem instalar
-Node.js nem usar o terminal no computador.
+2. Abra https://github.com/brunexm3d-ui/Almocos-da-D.Paula
+   Na raiz do repositório, use Add file → Upload files.
+   Arraste o index.html e a pasta servidor extraídos da atualização.
+   Confirme que os dois ficheiros .mjs ficam dentro de servidor e faça
+   Commit changes na branch main.
 
-1. CRIAR AS TABELAS
-Na Cloudflare, abra Storage & databases → D1 SQLite Database → a-mesa.
-Entre em Console, copie todo o conteúdo de servidor/schema.sql e clique
-em Execute. Este código cria as tabelas sem apagar dados existentes.
-Depois devem aparecer menu, orders, sessions e rate_limits.
-O campo email_status mantém compatibilidade com o formato anterior;
-os pedidos novos ficam com o valor disabled e não há envio de emails.
+3. Aguarde que GitHub Pages e Cloudflare terminem a publicação.
+   O frontend e o servidor precisam dos três ficheiros novos.
+   Se aparecer indisponível enquanto um ainda está a publicar, aguarde
+   ambos terminarem e atualize a página com Ctrl+F5.
 
-2. COLOCAR O SERVIDOR NO GITHUB
-Extraia o ZIP. Abra o repositório Almocos-da-D.Paula no GitHub.
-Use Add file → Upload files, arraste a pasta servidor e confirme o commit.
-Confirme que a pasta servidor aparece na raiz do repositório e contém
-worker.mjs, validation.mjs, schema.sql e wrangler.toml.
-O wrangler.toml deste pacote já contém a origem e o ID corretos.
-Mantenha binding = "DB". Guarde o index.html para o passo 5.
+4. Abra https://brunexm3d-ui.github.io/Almocos-da-D.Paula/
+   Entre em A cozinha → Ementa.
+   Preencha Preço por dose (€) em cada prato e sobremesa disponível.
+   Escolha as fotografias das sobremesas e clique em Publicar ementa.
+   Pode usar vírgula ou ponto; por exemplo, 5,50 ou 5.50.
+   Use 0 apenas quando o produto for oferecido.
+   Um campo vazio significa preço por definir: esse produto não aceita
+   novos pedidos e impede publicar a ementa com pedidos abertos.
 
-3. CRIAR O WORKER
-Na Cloudflare, abra Compute → Workers & Pages → Create application.
-Escolha GitHub e autorize o acesso ao repositório quando solicitado.
-Selecione Almocos-da-D.Paula. Configure:
-- Nome do Worker: a-mesa-api
-- Branch: a branch onde carregou a pasta servidor
-- Root directory: servidor
-- Build command: deixe vazio
-- Deploy command: npx wrangler deploy
-O comando acima corre na Cloudflare. Não precisa de o executar no PC.
-Clique em Save and Deploy e aguarde a publicação.
-Copie o endereço HTTPS de produção terminado em workers.dev.
-Este é o servidor dos pedidos; o site continua no GitHub Pages.
+5. Confirme com um pedido real: escolha doses, verifique o total e envie.
+   Depois de Pedido guardado, clique em Descarregar PDF do pedido.
+   Na cozinha → Pedidos, confirme o mesmo total e as doses por dia.
 
-4. CONFIGURAR O ACESSO À COZINHA
-Abra o Worker a-mesa-api → Settings → Variables and Secrets → Add.
-Selecione Type = Secret e coloque:
-- Variable name: ADMIN_CODE
-- Value: o último código da cozinha escolhido na conversa
-Clique em Deploy para aplicar.
-Este é um segredo do Worker em execução. O campo Build variables and
-secrets não substitui esta configuração.
-Guarde o código apenas neste campo, não no repositório público.
+A atualização não exige criar tabelas, executar SQL, apagar pedidos,
+recriar a base nem alterar o código da cozinha.
+A base a-mesa e o segredo ADMIN_CODE existentes continuam a ser usados.
+O pacote completo inclui a configuração para referência; para atualizar
+esta instalação prefira o ZIP de três ficheiros.
 
-5. LIGAR A PÁGINA AO WORKER
-No index.html deste pacote, encontre:
-  const API_URL = '';
-Preencha com o endereço HTTPS real copiado no passo 3.
-Use o endereço base, sem acrescentar /api/menu ou /api/orders.
-Só depois carregue este index.html para a raiz do repositório e confirme
-a atualização no GitHub. Aguarde a publicação do GitHub Pages.
+O QUE MUDOU
 
-6. PUBLICAR A EMENTA
-Abra https://brunexm3d-ui.github.io/Almocos-da-D.Paula/
-Entre em A cozinha, preencha a semana, os pratos, as fotografias,
-as duas sobremesas e os alergénios. Assinale Aceitar pedidos e publique.
-Uma base nova começa sem pratos nem sobremesas e com os pedidos fechados.
+- O botão Não quero foi removido. Clique em Quero almoço para selecionar;
+  clique novamente no mesmo botão para desmarcar.
+- Continuam a ser permitidos pedidos só de sobremesa.
+- Cada sobremesa permite fotografia JPG, PNG ou WebP, com pré-visualização
+  e opção Retirar fotografia. Publique para guardar.
+- A cozinha define um preço por dose em cada prato e sobremesa.
+- O total aparece antes de enviar o pedido.
+- O servidor calcula os preços e guarda as quantidades, os preços unitários
+  e os totais com o pedido. Alterar a ementa não altera pedidos já guardados.
+- O PDF inclui nome, referência, dias, produtos, doses, preços, subtotais,
+  total a pagar e observações.
+- O PDF é descarregado no site, sem emails nem recolha de contacto.
+- Na cozinha, cada pedido também permite Descarregar PDF.
+- Ao voltar à ementa, o PDF do último pedido confirmado fica acessível
+  enquanto a página continuar aberta. Não há histórico público por nome;
+  depois de fechar ou recarregar, a cozinha pode descarregar o PDF novamente.
+- Pedidos anteriores sem preços continuam visíveis e indicam
+  Preço não registado neste pedido. Os preços novos não são retroativos.
 
-7. CONFIRMAR A LIGAÇÃO
-Faça um pedido no telemóvel e consulte-o em A cozinha → Pedidos no
-computador. Este é o ensaio final da instalação real.
+MANTÉM-SE
 
-ATUALIZAÇÕES FUTURAS
-Conserve API_URL, o ID da base de dados e a origem permitida.
-Não recrie nem elimine a base a-mesa: ela guarda os pedidos e ementas.
-O protocolo da API mantém schemaVersion 4.
+- Ementa com cinco dias e duas sobremesas por semana.
+- Fotografias dos pratos, alergénios, nome e observações.
+- Doses de almoço e sobremesa independentes, entre 1 e 99.
+- Contadores grandes: almoços a verde, sobremesas a roxo.
+- Cozinha protegida e botão Mostrar/Ocultar código.
+- Hora limite de pedidos em Europe/Lisbon.
+- Pedidos confirmados apenas após resposta do servidor.
+- Nova tentativa de um pedido idêntico reutiliza a referência, sem duplicar.
+- Sem demonstração, envio de emails ou armazenamento local dos pedidos.
+- O agendamento diário remove sessões e limites expirados; não apaga pedidos.
 
-FUNCIONALIDADES
-- Todos os pedidos em A cozinha → Pedidos, sem envio de emails.
-- Almoços a verde e sobremesas a roxo, com números grandes por dia.
-- Pedidos só de sobremesa, só de almoço ou de ambos.
-- Doses independentes de 1 a 99 e duas sobremesas semanais.
-- Alergénios, nome e observações, sem contacto nem preços.
-- Botão Mostrar/Ocultar no código da cozinha.
-- Hora limite de pedidos aplicada à data e hora de Lisboa.
+CONFIGURAÇÃO EXISTENTE
 
-A cozinha deve rever os ingredientes, rótulos e alergénios antes de publicar.
-Uma lista de alergénios vazia não garante ausência de alergénios.
+Site: https://brunexm3d-ui.github.io/Almocos-da-D.Paula/
+Worker: almocos-da-d-paula
+API_URL: https://almocos-da-d-paula.bruno2000marques-bm.workers.dev
+Origem permitida: https://brunexm3d-ui.github.io
+Base D1: a-mesa
+ID: 29316a50-94bb-427c-a876-21a3e2bb8961
+Binding: DB
+Branch: main
+Root directory na Cloudflare: servidor
+Build command: vazio
+Deploy command: npx wrangler deploy
+Segredo de execução: ADMIN_CODE, já definido no painel da Cloudflare.
 
-SEM DEMONSTRAÇÃO
-Não há ementa de exemplo, acesso local à cozinha nem gravação local de pedidos.
-Os pedidos só são confirmados depois da resposta do servidor.
-Uma falha de ligação mantém o pedido por confirmar; pode repetir o envio.
-Sem API_URL configurado, a página mostra que está a ser preparada.
+O protocolo da API passa a schemaVersion 5; o nome comercial do pacote
+é versão 6. O esquema SQL mantém-se. Os campos novos ficam nos dados JSON.
 
-VERIFICAÇÃO
-Consulte VERIFICACAO.txt. Os testes da aplicação usam respostas simuladas.
-A publicação e o ensaio entre dispositivos ainda precisam de ser concluídos.
-Nesta configuração foram alterados o wrangler.toml e as instruções;
-a aplicação, o servidor e o esquema de dados mantêm-se.
+BASE E VERIFICAÇÃO
 
-DOCUMENTAÇÃO
-https://developers.cloudflare.com/d1/get-started/
-https://developers.cloudflare.com/workers/ci-cd/builds/
-https://developers.cloudflare.com/workers/ci-cd/builds/configuration/
-https://developers.cloudflare.com/workers/configuration/secrets/
+Este pacote parte da última versão 5 entregue nesta conversa.
+Não foi possível comparar o código atualmente publicado no GitHub.
+Os dados de ementas e pedidos guardados em D1 não estão neste pacote.
+Os testes de lógica, API simulada e estrutura PDF estão em VERIFICACAO.txt.
+A publicação e o teste visual e entre dispositivos ficam por realizar
+na instalação do utilizador.
